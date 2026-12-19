@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; script-src 'sha256-YsikP0ELD9XMFX9pECXLm5nlswE2UL50ixu5jla/AdI=' 'sha256-vYK6X7urYOHAo8ff9+mhimhyuLc/1ubSX1A5ZqNdkLw=' 'sha256-vKqxTB22n6O/lfJTJJQ0jgr20pFOahJox3Ri4PrvJdM='; style-src 'sha256-XAI58Uefc2xe4oQUsJWMXb1pxAUlJ8g4xmecaT1YalQ='; img-src data:; connect-src https:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; script-src 'sha256-YsikP0ELD9XMFX9pECXLm5nlswE2UL50ixu5jla/AdI=' 'sha256-bU9qPqVQlVM/yn1kYkS3FIudhKmEEUM6ku4NbWe/cDQ=' 'sha256-O9J/1fTVi626/PUma7/r5n2Bm5xFrupG5U6j8z0bkGI='; style-src 'sha256-J/OxUVhRY5CO0gmm7bGK6jG4IhYlx5YV9FiHndFZd0U='; img-src data:; connect-src https:">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dual-Campus Canvas Lock Screen &amp; Dashboard</title>
@@ -15,6 +15,7 @@ body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Ro
  transition:background-color .2s ease}
 body[data-campus="hartnell"]{--campus-wash:rgba(245,158,11,.46)}
 body[data-campus="csumb"]{--campus-wash:rgba(6,182,212,.44)}
+body[data-campus="mpc"]{--campus-wash:rgba(168,85,247,.44)}
 body[data-subject="math"]{--subject-wash:rgba(129,140,248,.5)}
 body[data-subject="writing"]{--subject-wash:rgba(251,113,133,.42)}
 body[data-subject="bio"]{--subject-wash:rgba(74,222,128,.4)}
@@ -27,6 +28,7 @@ body[data-subject="language"]{--subject-wash:rgba(147,197,253,.46)}
 body[data-subject="general"]{--subject-wash:rgba(148,163,184,.28)}
 body[data-preview-campus="hartnell"]{--campus-wash:rgba(245,158,11,.55)}
 body[data-preview-campus="csumb"]{--campus-wash:rgba(6,182,212,.52)}
+body[data-preview-campus="mpc"]{--campus-wash:rgba(168,85,247,.52)}
 body[data-preview-subject="math"]{--subject-wash:rgba(129,140,248,.62)}
 body[data-preview-subject="writing"]{--subject-wash:rgba(251,113,133,.55)}
 body[data-preview-subject="bio"]{--subject-wash:rgba(74,222,128,.52)}
@@ -59,6 +61,7 @@ h1{font-size:1.125rem;margin:0}
 .badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;font-size:.7rem;font-weight:700;letter-spacing:.04em;background:#1e293b;color:#e2e8f0;border:1px solid #334155}
 .badge.hartnell{background:rgba(245,158,11,.2);color:#fde68a;border-color:rgba(245,158,11,.45)}
 .badge.csumb{background:rgba(6,182,212,.2);color:#a5f3fc;border-color:rgba(6,182,212,.45)}
+.badge.mpc{background:rgba(168,85,247,.2);color:#e9d5ff;border-color:rgba(168,85,247,.45)}
 .badge.stale{background:rgba(244,63,94,.15);color:#fecdd3;border-color:rgba(244,63,94,.4)}
 .badge.course{font-size:.8rem;padding:.3rem .8rem;letter-spacing:.02em;text-transform:none}
 .badge.pin{background:#4338ca;color:#eef2ff;border-color:#a5b4fc;text-transform:none;letter-spacing:0}
@@ -166,7 +169,7 @@ body[data-preview-subject="general"] .motif{background-image:url("data:image/svg
    <span id="hero-state-badge" class="badge pin" hidden></span>
   </div>
   <h2 id="hero-title">No calendar data loaded</h2>
-  <p id="hero-course" class="small muted">Upload your Hartnell and CSUMB .ics files under “Manage calendars in this browser”.</p>
+  <p id="hero-course" class="small muted">Upload your Hartnell, CSUMB, and MPC .ics files under “Manage calendars in this browser”.</p>
   <p id="hero-sr" class="sr"></p>
   <div class="timer" aria-hidden="true">
    <div><b id="hero-days">--</b><span>Days</span></div><div><b id="hero-hours">--</b><span>Hours</span></div>
@@ -186,6 +189,7 @@ body[data-preview-subject="general"] .motif{background-image:url("data:image/svg
    <button type="button" class="btn alt" data-filter="all" aria-pressed="true">All</button>
    <button type="button" class="btn alt" data-filter="hartnell" aria-pressed="false">Hartnell</button>
    <button type="button" class="btn alt" data-filter="csumb" aria-pressed="false">CSUMB</button>
+   <button type="button" class="btn alt" data-filter="mpc" aria-pressed="false">MPC</button>
   </div>
  </div>
  <div class="toolbar">
@@ -220,12 +224,16 @@ body[data-preview-subject="general"] .motif{background-image:url("data:image/svg
  <input type="file" id="file-hartnell" accept=".ics,text/calendar">
  <label for="file-csumb">CSUMB .ics file</label>
  <input type="file" id="file-csumb" accept=".ics,text/calendar">
+ <label for="file-mpc">MPC .ics file</label>
+ <input type="file" id="file-mpc" accept=".ics,text/calendar">
  <p class="tiny muted">Uploading one campus replaces only that campus; the other is kept.</p>
 
  <label for="url-hartnell">Optional: Hartnell direct HTTPS feed URL</label>
  <input type="url" id="url-hartnell" autocomplete="off" spellcheck="false" placeholder="https://…/feeds/calendars/….ics">
  <label for="url-csumb">Optional: CSUMB direct HTTPS feed URL</label>
  <input type="url" id="url-csumb" autocomplete="off" spellcheck="false" placeholder="https://…/feeds/calendars/….ics">
+ <label for="url-mpc">Optional: MPC direct HTTPS feed URL</label>
+ <input type="url" id="url-mpc" autocomplete="off" spellcheck="false" placeholder="https://…/feeds/calendars/….ics">
  <p class="warn">Feed URLs contain a private token: never paste them into a published page. They are not saved. Direct fetch only works if the calendar server allows cross-origin (CORS) requests, and Google Sites embeds may block it. No proxy is used, so if it fails, download the .ics and upload it instead.</p>
  <div class="actions">
   <button type="button" class="btn alt" id="cancel">Close</button>
@@ -242,7 +250,7 @@ var ICAL;"object"==typeof module?ICAL=module.exports:"undefined"!=typeof HTMLScr
 var ALH = (function(){
   var TZ = 'America/Los_Angeles';
   var CACHE_KEY = 'alh_cache_v2', CACHE_VERSION = 2, LEGACY_KEY = 'merged_canvas_events', RETENTION_KEY = 'alh_retention_v1';
-  var SOURCES = { hartnell:'Hartnell', csumb:'CSUMB' };
+  var SOURCES = { hartnell:'Hartnell', csumb:'CSUMB', mpc:'MPC' };
   var RECUR_PAST_DAYS = 1, RECUR_FUTURE_DAYS = 180, RECUR_MAX = 200;
   var SUBJECTS = {
     MATH:'math', MAT:'math', STAT:'math', MTH:'math',
@@ -412,7 +420,7 @@ var ALH = (function(){
   function emptySource(){ return {events:null, loadedAt:null, origin:null, lastError:null, lastErrorAt:null, warnings:null}; }
   function validEvent(e){
     return e && typeof e === 'object' && typeof e.title === 'string' && typeof e.key === 'string' && isFinite(e.sortMs) &&
-      (e.allDay ? /^\d{4}-\d{2}-\d{2}$/.test(e.date) : isFinite(e.startMs)) && (e.source === 'hartnell' || e.source === 'csumb');
+      (e.allDay ? /^\d{4}-\d{2}-\d{2}$/.test(e.date) : isFinite(e.startMs)) && (e.source === 'hartnell' || e.source === 'csumb' || e.source === 'mpc');
   }
   function loadCache(storage){
     var st = emptyState(), note = null;
@@ -686,7 +694,7 @@ if (typeof module !== 'undefined') module.exports = ALH;
       } else {
         hc.className = 'badge'; hc.textContent = anyLoaded ? 'All clear' : 'No data';
         $('hero-title').textContent = anyLoaded ? 'No upcoming items' + scopePhrase() : 'No calendar data loaded';
-        $('hero-course').textContent = anyLoaded ? 'Nothing due from the loaded calendar(s).' : 'Upload your Hartnell and CSUMB .ics files under “Manage calendars in this browser”.';
+        $('hero-course').textContent = anyLoaded ? 'Nothing due from the loaded calendar(s).' : 'Upload your Hartnell, CSUMB, and MPC .ics files under “Manage calendars in this browser”.';
         $('hero-note').textContent = ''; $('hero-sr').textContent = '';
       }
       setDigits('--','--','--','--');
@@ -834,11 +842,11 @@ if (typeof module !== 'undefined') module.exports = ALH;
       setStatus(r.ok ? ALH.SOURCES[source] + ' file loaded (' + r.events.length + ' events); other campus unchanged.' : ALH.SOURCES[source] + ' file rejected. The previous calendar was kept.');
     }, function(){ ALH.applyResult(state, source, {ok:false, kind:'file', message:'Could not read the file'}, 'file', nowMs()); render(); });
   }
-  ['hartnell','csumb'].forEach(function(s){ $('file-' + s).addEventListener('change', function(e){ loadFile(s, e.target.files[0]); e.target.value = ''; }); });
+  ['hartnell','csumb','mpc'].forEach(function(s){ $('file-' + s).addEventListener('change', function(e){ loadFile(s, e.target.files[0]); e.target.value = ''; }); });
 
   $('sync-urls').addEventListener('click', function(){
     if (busy) return;
-    var jobs = ['hartnell','csumb'].map(function(s){ return {s:s, url:$('url-' + s).value.trim()}; }).filter(function(j){ return j.url; });
+    var jobs = ['hartnell','csumb','mpc'].map(function(s){ return {s:s, url:$('url-' + s).value.trim()}; }).filter(function(j){ return j.url; });
     if (!jobs.length) { setStatus('No URL entered; nothing fetched.'); return; }
     jobs = jobs.filter(function(j){ return state.sources[j.s].events === null || confirm(replaceQuestion(j.s)); });
     if (!jobs.length) { setStatus('No calendar was replaced.'); return; }
@@ -905,7 +913,7 @@ if (typeof module !== 'undefined') module.exports = ALH;
 
   setInterval(tick, 1000);
   render();
-  var counts = ['hartnell','csumb'].filter(function(s){ return state.sources[s].events; });
+  var counts = ['hartnell','csumb','mpc'].filter(function(s){ return state.sources[s].events; });
   var names = counts.map(function(s){ return ALH.SOURCES[s]; }).join(' & ');
   setStatus(!parserReady() ? 'Calendar parser failed to load. Uploads need the embedded parser.' :
     retention === 'session'
